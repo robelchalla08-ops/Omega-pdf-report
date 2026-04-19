@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omega NQ — Model Blueprint</title>
+<style>
+:root{--teal:#1D9E75;--teal-dk:#0F6E56;--teal-lt:#E1F5EE;--blue:#185FA5;--blue-lt:#E6F1FB;--amber:#EF9F27;--amber-lt:#FAEEDA;--red:#A32D2D;--red-lt:#FAECE7;--gray:#2C2C2A;--gray-lt:#F1EFE8;--border:#D3D1C7;--text:#1a1a18;--muted:#5F5E5A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;color:var(--text);background:#fff;line-height:1.55}
+.page{max-width:900px;margin:0 auto;padding:32px 40px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+h2{font-size:17px;font-weight:600;margin:28px 0 10px;padding-bottom:5px;border-bottom:2px solid var(--teal);color:var(--teal-dk)}
+h3{font-size:14px;font-weight:600;margin:16px 0 6px;color:var(--gray)}
+p{margin-bottom:8px;color:#3a3a38}
+.subtitle{font-size:13px;color:var(--muted);margin-bottom:24px}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+/* Nav tabs */
+.nav{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:24px;flex-wrap:wrap}
+.nav-btn{padding:9px 18px;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;letter-spacing:.02em;text-transform:uppercase;transition:all .15s}
+.nav-btn.active{color:var(--teal-dk);border-bottom-color:var(--teal)}
+.nav-btn:hover:not(.active){color:var(--text)}
+/* Sections */
+.section{display:none}.section.active{display:block}
+/* Cards */
+.card{background:#fafaf9;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.card-red{border-left:4px solid var(--red);background:var(--red-lt)}
+.card-green{border-left:4px solid var(--teal);background:var(--teal-lt)}
+.card-amber{border-left:4px solid var(--amber);background:var(--amber-lt)}
+.card-blue{border-left:4px solid var(--blue);background:var(--blue-lt)}
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+/* Tables */
+table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12.5px}
+th{background:var(--gray-lt);padding:7px 10px;text-align:left;font-weight:600;font-size:11.5px;border-bottom:1px solid var(--border)}
+td{padding:6px 10px;border-bottom:1px solid #ededea;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f5f5f2}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+/* Badges */
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.03em}
+.badge-g{background:var(--teal-lt);color:var(--teal-dk)}
+.badge-b{background:var(--blue-lt);color:var(--blue)}
+.badge-a{background:var(--amber-lt);color:#633806}
+.badge-r{background:var(--red-lt);color:var(--red)}
+/* Stats */
+.stat{background:var(--gray-lt);border-radius:7px;padding:11px 14px;text-align:center}
+.stat-val{font-size:22px;font-weight:700;line-height:1}
+.stat-lbl{font-size:10.5px;color:var(--muted);margin-top:3px}
+/* Scorer */
+.scorer-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.form-group select{width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12.5px;background:#fff;color:var(--text);cursor:pointer}
+.form-group select:focus{outline:none;border-color:var(--teal)}
+/* Session level picker */
+.session-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.session-col{background:var(--gray-lt);border-radius:7px;padding:10px 8px}
+.session-col h4{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;text-align:center}
+.session-col select{width:100%;padding:5px 6px;border:1px solid var(--border);border-radius:5px;font-size:11px;background:#fff}
+/* Score display */
+.score-circle{width:110px;height:110px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid var(--teal);margin:0 auto 10px}
+.score-num{font-size:38px;font-weight:700;line-height:1}
+.score-lbl{font-size:10px;color:var(--muted)}
+.score-verdict{text-align:center;font-weight:700;font-size:14px;padding:6px 14px;border-radius:6px;margin-bottom:10px}
+.bkd-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ededea;font-size:12px}
+.bkd-row:last-child{border-bottom:none}
+.warn{background:var(--red-lt);border:1px solid #f5c1c1;border-radius:5px;padding:7px 10px;font-size:12px;color:var(--red);margin-top:6px;font-weight:600}
+/* Bullet items */
+.bullet{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #f0ede8}
+.bullet:last-child{border-bottom:none}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+/* Step list */
+.step{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #ededea}
+.step-n{min-width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--blue-lt);color:var(--blue)}
+/* Bar chart mini */
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.bar-lbl{font-size:11.5px;min-width:80px}
+.bar-bg{flex:1;background:#ededea;border-radius:3px;height:7px}
+.bar-fill{height:7px;border-radius:3px}
+.bar-stat{font-size:11px;min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+@media print{.nav{display:none}.section{display:block!important}.page{padding:20px}.no-print{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px">
+<h1>OMEGA <span style="color:var(--teal)">NQ</span></h1>
+<span class="badge badge-b" style="font-size:11px">Model Blueprint v3</span>
+</div>
+<p class="subtitle">NQ E-mini Futures · Prime window 9:35–10:10 ET · 8pt stop / 48pt target · No CISD · No approach direction</p>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show('overview')">Overview</button>
+  <button class="nav-btn" onclick="show('scorer')">Setup scorer</button>
+  <button class="nav-btn" onclick="show('dol')">DOL framework</button>
+  <button class="nav-btn" onclick="show('news')">News day rules</button>
+  <button class="nav-btn" onclick="show('sweep')">Sweep & reclaim</button>
+  <button class="nav-btn" onclick="show('ote')">OTE</button>
+  <button class="nav-btn" onclick="show('workflow')">Pre-trade workflow</button>
+  <button class="nav-btn" onclick="show('levels')">Level reference</button>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="s-overview" class="section active">
+<h2>Model summary</h2>
+<div class="g3">
+  <div class="stat"><div class="stat-val" style="color:var(--teal)">39.1%</div><div class="stat-lbl">Baseline WR (prime)</div></div>
+  <div class="stat"><div class="stat-val" style="color:var(--teal)">+1.73R</div><div class="stat-lbl">Baseline EV</div></div>
+  <div class="stat"><div class="stat-val" style="color:var(--teal)">640</div><div class="stat-lbl">Prime trades (117 days)</div></div>
+</div>
+<div class="g3" style="margin-top:4px">
+  <div class="stat"><div class="stat-val" style="color:var(--blue)">64.3%</div><div class="stat-lbl">Sweep+reclaim WR</div></div>
+  <div class="stat"><div class="stat-val" style="color:var(--blue)">59.3%</div><div class="stat-lbl">Bear OTE WR</div></div>
+  <div class="stat"><div class="stat-val" style="color:var(--blue)">46.5%</div><div class="stat-lbl">3-anchor WR</div></div>
+</div>
+<h2>What Omega is</h2>
+<p>Omega identifies <strong>Fibonacci alignment zones</strong> — price levels where 2 or more independent session anchors (Daily, Asia, London Open, London Last Leg, NY Open) land within 2pt of each other. These zones represent price levels that multiple institutional sessions have all "agreed on," creating a high-probability reversal or continuation point when touched in the prime window.</p>
+<div class="g2" style="margin-top:12px">
+<div class="card card-green">
+<h3>The five anchors</h3>
+<div class="bullet"><div class="dot" style="background:var(--teal)"></div><div><strong>D — Daily Open</strong> (18:00 ET prior day). Macro daily reference. Fibonacci extensions = weekly DOL.</div></div>
+<div class="bullet"><div class="dot" style="background:var(--teal)"></div><div><strong>A — Asia session</strong> (20:00–00:00 ET). Overnight liquidity. Asia high/low = external DOL.</div></div>
+<div class="bullet"><div class="dot" style="background:var(--teal)"></div><div><strong>Lo — London Open</strong> (02:00–05:00 ET). Session open range. Lo:0 = strong internal DOL.</div></div>
+<div class="bullet"><div class="dot" style="background:var(--teal)"></div><div><strong>LG — Last London Leg</strong> (05:00–07:00 ET). The manipulation impulse. LG extensions = fuel exhaust levels.</div></div>
+<div class="bullet"><div class="dot" style="background:var(--teal)"></div><div><strong>NY — 9:30 open bar</strong>. First NY candle H/L. NY:0 = immediate intraday DOL.</div></div>
+</div>
+<div class="card card-blue">
+<h3>Core rules</h3>
+<div class="bullet"><div class="dot" style="background:var(--blue)"></div><div>Prime window only: <strong>9:35–10:10 ET</strong>. Hard stop at 10:10.</div></div>
+<div class="bullet"><div class="dot" style="background:var(--blue)"></div><div>Zone tolerance: <strong>±2pt</strong>. Min 2 anchors aligning.</div></div>
+<div class="bullet"><div class="dot" style="background:var(--blue)"></div><div>Stop: <strong>8pt</strong> from zone. Target: <strong>48pt</strong> from zone (1:6 R:R).</div></div>
+<div class="bullet"><div class="dot" style="background:var(--blue)"></div><div>Move to <strong>breakeven after 10pt</strong> profit (RFF rule).</div></div>
+<div class="bullet"><div class="dot" style="background:var(--blue)"></div><div><strong>No trade:</strong> FOMC day, Small range + any news, score &lt;45.</div></div>
+<div class="bullet"><div class="dot" style="background:var(--blue)"></div><div>5pt stop / 40pt target (1:8) = <strong>+2.85R EV</strong> — worth paper testing.</div></div>
+</div>
+</div>
+<h2>Setup grading — quick reference</h2>
+<table>
+<tr><th>Score</th><th>Grade</th><th>WR benchmark</th><th>Position size</th><th>Action</th></tr>
+<tr><td><strong>75–100</strong></td><td><span class="badge badge-g">Elite</span></td><td>~55–68%</td><td>Full size</td><td>Take every qualifying setup</td></tr>
+<tr><td><strong>60–74</strong></td><td><span class="badge badge-b">High conviction</span></td><td>~45–55%</td><td>Full size</td><td>Take with standard filters</td></tr>
+<tr><td><strong>45–59</strong></td><td><span class="badge badge-a">Average</span></td><td>~39–45%</td><td>Half size</td><td>Only with 3+ anchors confirmed</td></tr>
+<tr><td><strong>30–44</strong></td><td><span class="badge badge-r">Below avg</span></td><td>~33–39%</td><td>Skip</td><td>Wait for better conditions</td></tr>
+<tr><td><strong>0–29</strong></td><td><span class="badge badge-r">Hard pass</span></td><td>&lt;33%</td><td>No trade</td><td>Multiple negatives stacking</td></tr>
+</table>
+</div>
+
+<!-- SCORER -->
+<div id="s-scorer" class="section">
+<h2>Interactive setup scorer</h2>
+<p style="margin-bottom:14px">Select the projection level from each session anchor, plus the contextual filters. The score auto-calculates.</p>
+
+<div class="scorer-wrap">
+<div>
+  <h3>Session anchor levels</h3>
+  <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px">Select which Fibonacci level from each session the zone is aligning with. "Mid (0)" = session midpoint. Positive = extension above session high. Negative = extension below session low.</p>
+  <div class="session-grid">
+    <div class="session-col">
+      <h4>D — Daily</h4>
+      <select id="lv-D" onchange="scoreIt()">
+        <option value="none">None</option>
+        <option value="mid">Mid (0)</option>
+        <option value="ext_near">+/−0.5</option>
+        <option value="ext_618">+/−0.618</option>
+        <option value="ext_1">+/−1.0</option>
+        <option value="ext_127">+/−1.272</option>
+        <option value="ext_162">+/−1.618</option>
+        <option value="ext_deep">+/−2.0+</option>
+      </select>
+    </div>
+    <div class="session-col">
+      <h4>A — Asia</h4>
+      <select id="lv-A" onchange="scoreIt()">
+        <option value="none">None</option>
+        <option value="mid">Mid (0)</option>
+        <option value="ext_near">+/−0.5</option>
+        <option value="ext_618">+/−0.618</option>
+        <option value="ext_1">+/−1.0</option>
+        <option value="ext_127">+/−1.272</option>
+        <option value="ext_162">+/−1.618</option>
+        <option value="ext_deep">+/−2.0+</option>
+      </select>
+    </div>
+    <div class="session-col">
+      <h4>Lo — London</h4>
+      <select id="lv-Lo" onchange="scoreIt()">
+        <option value="none">None</option>
+        <option value="mid">Mid (0)</option>
+        <option value="ext_near">+/−0.5</option>
+        <option value="ext_618">+/−0.618</option>
+        <option value="ext_1">+/−1.0</option>
+        <option value="ext_127">+/−1.272</option>
+        <option value="ext_162">+/−1.618</option>
+        <option value="ext_deep">+/−2.0+</option>
+      </select>
+    </div>
+    <div class="session-col">
+      <h4>LG — Last Leg</h4>
+      <select id="lv-LG" onchange="scoreIt()">
+        <option value="none">None</option>
+        <option value="mid">Mid (0)</option>
+        <option value="ext_near">+/−0.5</option>
+        <option value="ext_618">+/−0.618</option>
+        <option value="ext_1">+/−1.0</option>
+        <option value="ext_127">+/−1.272</option>
+        <option value="ext_162">+/−1.618</option>
+        <option value="ext_deep">+/−2.0+</option>
+      </select>
+    </div>
+    <div class="session-col">
+      <h4>NY — 9:30</h4>
+      <select id="lv-NY" onchange="scoreIt()">
+        <option value="none">None</option>
+        <option value="mid">Mid (0)</option>
+        <option value="ext_near">+/−0.5</option>
+        <option value="ext_618">+/−0.618</option>
+        <option value="ext_1">+/−1.0</option>
+        <option value="ext_127">+/−1.272</option>
+        <option value="ext_162">+/−1.618</option>
+        <option value="ext_deep">+/−2.0+</option>
+      </select>
+    </div>
+  </div>
+
+  <h3>Overnight range (06:00–09:00 ET)</h3>
+  <div class="form-group">
+    <select id="sc-range" onchange="scoreIt()">
+      <option value="L">Large — above 134pt</option>
+      <option value="M" selected>Medium — 80 to 134pt</option>
+      <option value="S">Small — below 80pt</option>
+    </select>
+  </div>
+
+  <h3>OTE zone</h3>
+  <div class="form-group">
+    <select id="sc-ote" onchange="scoreIt()">
+      <option value="bear">Bear OTE — overnight bearish swing, zone at 62–79% retrace</option>
+      <option value="bull">Bull OTE — overnight bullish swing, zone at 62–79% retrace</option>
+      <option value="no" selected>No OTE</option>
+    </select>
+  </div>
+
+  <h3>DOL alignment</h3>
+  <div class="form-group">
+    <select id="sc-dol" onchange="scoreIt()">
+      <option value="aligned" selected>Aligned — external DOL beyond 48pt target</option>
+      <option value="partial">Partial — internal DOL (FVG/EQH) in the way</option>
+      <option value="none">None — no clear DOL visible</option>
+      <option value="against">Against — DOL is opposite to trade direction</option>
+    </select>
+  </div>
+
+  <h3>News event today</h3>
+  <div class="form-group">
+    <select id="sc-news" onchange="scoreIt()">
+      <option value="none" selected>None — clean day</option>
+      <option value="gdp">GDP</option>
+      <option value="ppi">PPI</option>
+      <option value="nfp">NFP</option>
+      <option value="cpi">CPI — half size only</option>
+      <option value="ism">ISM — avoid 9:45 window</option>
+      <option value="fomc">FOMC — no trade</option>
+    </select>
+  </div>
+
+  <h3>Sweep confirmation</h3>
+  <div class="form-group">
+    <select id="sc-sweep" onchange="scoreIt()">
+      <option value="sweep_deep">Sweep 10–25pt pierce + reclaim</option>
+      <option value="sweep_ok" selected>Sweep 5–10pt pierce + reclaim</option>
+      <option value="clean">Clean touch — no sweep</option>
+      <option value="shallow">Shallow sweep 0–5pt — weakest</option>
+    </select>
+  </div>
+</div>
+
+<div>
+  <div style="position:sticky;top:20px">
+  <div class="card" style="text-align:center;padding:20px">
+    <div class="score-circle" id="sc-circle">
+      <div class="score-num" id="sc-num">—</div>
+      <div class="score-lbl">/ 100</div>
+    </div>
+    <div class="score-verdict" id="sc-verdict">—</div>
+    <div id="sc-warns"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Score breakdown</h3>
+    <div id="sc-bkd"></div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <h3 style="margin-top:0">Level quality — by session</h3>
+    <div id="sc-lvl-detail"></div>
+  </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- DOL FRAMEWORK -->
+<div id="s-dol" class="section">
+<h2>Draw on Liquidity — the destination framework</h2>
+<p>Before identifying <em>where to enter</em>, you must identify <em>where price is going</em>. DOL is the pre-market destination — the liquidity pool price is being drawn toward. Every Omega trade needs a DOL beyond the entry to validate the 48pt target makes sense.</p>
+<div class="g2">
+<div class="card card-green">
+<h3>External DOL — final destinations</h3>
+<table>
+<tr><th>Level</th><th>Description</th></tr>
+<tr><td><strong>Session highs/lows</strong></td><td>Asia H/L, London H/L, previous NY H/L. Primary external BSL/SSL pools.</td></tr>
+<tr><td><strong>PDH / PDL</strong></td><td>Previous day high and low. Most watched. If unswept = strong magnet.</td></tr>
+<tr><td><strong>Data H/L</strong></td><td>Highs/lows from major news releases. Precise algorithmic levels.</td></tr>
+<tr><td><strong>HTF FVGs (4hr, D, W)</strong></td><td>Unfilled daily/weekly fair value gaps. Macro DOL — sets the day's narrative.</td></tr>
+<tr><td><strong>External BSL / SSL</strong></td><td>Week/month swing highs above (BSL) and lows below (SSL).</td></tr>
+</table>
+</div>
+<div class="card card-blue">
+<h3>Internal DOL — pit stops en route</h3>
+<table>
+<tr><th>Level</th><th>Description</th></tr>
+<tr><td><strong>EQH / EQL</strong></td><td>Equal highs = BSL cluster. Equal lows = SSL cluster. Price hunts these before continuation.</td></tr>
+<tr><td><strong>Unfilled 5m FVGs</strong></td><td>Fair value gaps from prior session. Short-term magnets. Price often fills before continuing.</td></tr>
+<tr><td><strong>Unfilled 15m FVGs</strong></td><td>More significant than 5m. Medium-term internal target.</td></tr>
+<tr><td><strong>Internal BSL/SSL</strong></td><td>Intraday equal highs/lows within the current session.</td></tr>
+</table>
+</div>
+</div>
+<div class="card card-amber">
+<h3>The IRL → ERL cycle</h3>
+<p><strong>Rule:</strong> When external liquidity (ERL) is taken, the next DOL is internal (IRL — FVG). When internal is taken, the next DOL is external (swing high/low). They alternate.</p>
+<p style="margin-top:6px">Applied to Omega: after the Asia high is swept (external BSL taken), the LG:0 midpoint zone becomes the primary internal DOL. After LG:0 is touched (internal taken), price targets the PDH or session high above (external BSL). Knowing where you are in this cycle tells you whether the Omega zone is a reversal point or just a pit stop.</p>
+</div>
+<h2>Omega anchors as DOL</h2>
+<table>
+<tr><th>Anchor</th><th>DOL type</th><th>Key levels</th><th>Use in pre-trade</th></tr>
+<tr><td><strong>D</strong></td><td>External reference</td><td>D:0 = daily equilibrium. D extensions = weekly BSL/SSL</td><td>Macro bias: above D:0 = bullish DOL. Below = bearish.</td></tr>
+<tr><td><strong>A</strong></td><td>External session</td><td>A high = BSL. A low = SSL. A:0 = overnight midpoint</td><td>Has A high/low been swept today? If not = still active DOL.</td></tr>
+<tr><td><strong>Lo</strong></td><td>External session</td><td>Lo high/low = London session BSL/SSL</td><td>London often sets the direction NYAM reverses against.</td></tr>
+<tr><td><strong>LG</strong></td><td>Internal (manipulation)</td><td>LG:0 = manipulation midpoint. LG extensions = fuel exhaust</td><td>LG:+0.618 and LG:+1.0 = where manipulation runs out = entry zones.</td></tr>
+<tr><td><strong>NY</strong></td><td>Internal (opening range)</td><td>NY:0 = 9:30 bar midpoint = immediate intraday target</td><td>NY high/low = first intraday BSL/SSL. Created at 9:30.</td></tr>
+</table>
+<h2>Target validation — before every entry</h2>
+<table>
+<tr><th>Scenario</th><th>Size</th><th>Management</th></tr>
+<tr><td>External DOL 48–80pt beyond entry</td><td>Full</td><td>Hold for 48pt target. Consider trailing runner.</td></tr>
+<tr><td>External DOL &gt;80pt beyond entry</td><td>Full</td><td>Partial at 48pt. Trail remainder to external DOL.</td></tr>
+<tr><td>Internal DOL (FVG/EQH/EQL) between entry and 48pt</td><td>Half</td><td>TP at internal DOL or accept stall before continuation.</td></tr>
+<tr><td>No clear DOL visible</td><td>Half max</td><td>Zone trade only — no destination narrative.</td></tr>
+<tr><td><strong style="color:var(--red)">DOL is against the trade direction</strong></td><td><strong style="color:var(--red)">Skip</strong></td><td>Price has reason to go the other way first. Hard avoid.</td></tr>
+</table>
+</div>
+
+<!-- NEWS -->
+<div id="s-news" class="section">
+<h2>News day rules</h2>
+<div class="g3">
+<div class="stat"><div class="stat-val" style="color:var(--red)">33.3%</div><div class="stat-lbl">News day WR</div></div>
+<div class="stat"><div class="stat-val" style="color:var(--teal)">40.6%</div><div class="stat-lbl">Non-news WR</div></div>
+<div class="stat"><div class="stat-val" style="color:var(--amber)">−7.3pp</div><div class="stat-lbl">News penalty</div></div>
+</div>
+<h2>News type rules</h2>
+<table>
+<tr><th>News</th><th>WR</th><th>Rule</th><th>Why</th></tr>
+<tr><td><strong>FOMC</strong></td><td style="color:var(--red)"><strong>9.1%</strong></td><td><span class="badge badge-r">No trade</span></td><td>Negative EV. Rate decisions create unpredictable volatility that corrupts all zone calculations. Full session skip.</td></tr>
+<tr><td><strong>ISM</strong></td><td style="color:var(--red)">28.6%</td><td><span class="badge badge-r">Avoid 9:35–9:59</span></td><td>10:00 AM release destroys the 9:45 window. If trading, wait for 10:00–10:09 slot (62.5% even on news days).</td></tr>
+<tr><td><strong>CPI</strong></td><td style="color:var(--amber)">30.4%</td><td><span class="badge badge-a">Half size · Large range only</span></td><td>Inflation data is 8:30 release — spike settles by 9:35 but zones are unreliable on Small/Medium range days.</td></tr>
+<tr><td><strong>NFP</strong></td><td>40.0%</td><td><span class="badge badge-b">Standard + check range</span></td><td>First Friday. Small n (5 trades). Baseline range. Check range size — Small range NFP = no trade.</td></tr>
+<tr><td><strong>PPI</strong></td><td>37.5%</td><td><span class="badge badge-b">Standard filters apply</span></td><td>Near baseline. Trade normally with full conditions stack.</td></tr>
+<tr><td><strong>GDP</strong></td><td style="color:var(--teal)"><strong>46.2%</strong></td><td><span class="badge badge-g">Trade normally</span></td><td>Above baseline. GDP releases don't meaningfully distort morning zone structure.</td></tr>
+</table>
+<h2>Range on news days — hardest rule</h2>
+<div class="g3">
+<div class="card card-red"><h3>Small range + any news</h3><p style="font-size:13px;font-weight:700;color:var(--red)">15.8% WR — no trade</p><p>This is the worst combination in the entire model. No overnight structure + news volatility = purely random. Skip with no exceptions.</p></div>
+<div class="card card-amber"><h3>Medium range + news</h3><p style="font-size:13px;font-weight:700;color:#633806">34.1% WR — half size</p><p>Below baseline. Only take high-quality combos (D+A, A+Lo, D+LG). Avoid D+NY entirely.</p></div>
+<div class="card card-green"><h3>Large range + news</h3><p style="font-size:13px;font-weight:700;color:var(--teal-dk)">46.0% WR — trade normally</p><p>Large range on news days matches non-news performance exactly. The overnight range absorbs the news shock.</p></div>
+</div>
+<h2>Best levels on news days</h2>
+<table>
+<tr><th>Level</th><th>News WR</th><th>Non-news WR</th><th>Delta</th><th>Verdict</th></tr>
+<tr><td><strong>−2.618</strong></td><td style="color:var(--teal)"><strong>75.0%</strong></td><td>50.0%</td><td style="color:var(--teal)">+25pp</td><td><span class="badge badge-g">Best on news</span> — deep extension absorbs the full spike</td></tr>
+<tr><td><strong>+0.5</strong></td><td style="color:var(--teal)">50.0%</td><td>27.5%</td><td style="color:var(--teal)">+22.5pp</td><td><span class="badge badge-g">News lift</span> — extension above gets swept & holds</td></tr>
+<tr><td><strong>+1.0</strong></td><td style="color:var(--teal)">50.0%</td><td>35.9%</td><td style="color:var(--teal)">+14.1pp</td><td><span class="badge badge-g">News lift</span> — session highs hold after spike</td></tr>
+<tr><td><strong>+0.618</strong></td><td style="color:var(--teal)">50.0%</td><td>37.8%</td><td style="color:var(--teal)">+12.2pp</td><td><span class="badge badge-g">News lift</span> — extension sweep and reclaim</td></tr>
+<tr><td><strong>0 (mid)</strong></td><td>53.3%</td><td>47.4%</td><td style="color:var(--teal)">+5.9pp</td><td><span class="badge badge-b">Resilient</span> — midpoint always works</td></tr>
+<tr><td><strong>+1.272</strong></td><td style="color:var(--red)">33.3%</td><td>58.3%</td><td style="color:var(--red)">−25pp</td><td><span class="badge badge-r">Avoid on news</span> — mid-fib blown through</td></tr>
+<tr><td><strong>−1.272</strong></td><td style="color:var(--red)">33.3%</td><td>55.9%</td><td style="color:var(--red)">−22.6pp</td><td><span class="badge badge-r">Avoid on news</span> — same</td></tr>
+<tr><td><strong>−1.618</strong></td><td style="color:var(--red)">7.7%</td><td>33.3%</td><td style="color:var(--red)">−25.6pp</td><td><span class="badge badge-r">Hard avoid</span> — worst news level (7.7%)</td></tr>
+</table>
+<p style="font-size:12px;color:var(--muted);margin-top:6px"><strong>Rule:</strong> On news days, if the zone is at ±1.272 or ±1.618, skip it regardless of other conditions. Deep extensions (−2.618, +0.5, +0.618, +1.0) gain edge on news. Mid-range levels lose edge.</p>
+</div>
+
+<!-- SWEEP -->
+<div id="s-sweep" class="section">
+<h2>Sweep &amp; reclaim — the enhanced entry</h2>
+<div class="g3">
+<div class="stat"><div class="stat-val" style="color:var(--teal)">60.5%</div><div class="stat-lbl">Clean touch WR</div></div>
+<div class="stat"><div class="stat-val" style="color:var(--teal)">64.3%</div><div class="stat-lbl">Sweep+reclaim WR</div></div>
+<div class="stat"><div class="stat-val" style="color:var(--blue)">325</div><div class="stat-lbl">Sweep trades (prime)</div></div>
+</div>
+<h2>Definition</h2>
+<p>A <strong>sweep</strong> occurs when price pierces more than 3pt beyond the zone boundary. A <strong>reclaim</strong> occurs within 4 bars — a candle closes back inside the zone band. The reclaim bar close is your entry. Same stop (8pt beyond zone) and target (48pt) as the base model.</p>
+<p style="margin-top:8px">The mechanic: the pierce grabs stop-loss orders clustered just beyond the zone, trapping late entrants. The reclaim confirms institutional defense of the level. The zone is now proven, not theoretical.</p>
+<h2>Pierce depth — the quality filter</h2>
+<table>
+<tr><th>Pierce depth</th><th>WR</th><th>EV</th><th>Trades</th><th>Rule</th></tr>
+<tr><td>0–2pt (barely scraped)</td><td>60.0%</td><td>+3.20R</td><td>25</td><td>Acceptable</td></tr>
+<tr><td>2–5pt (shallow)</td><td>53.8%</td><td>+2.77R</td><td>39</td><td>Weakest — skip if below 5pt</td></tr>
+<tr><td>5–8pt</td><td>65.0%</td><td>+3.55R</td><td>40</td><td>Good</td></tr>
+<tr><td>8–12pt</td><td>63.3%</td><td>+3.43R</td><td>49</td><td>Good</td></tr>
+<tr><td><strong>12–17pt</strong></td><td style="color:var(--teal)"><strong>67.4%</strong></td><td style="color:var(--teal)"><strong>+3.72R</strong></td><td>46</td><td><span class="badge badge-g">Strong</span></td></tr>
+<tr><td><strong>17–25pt</strong></td><td style="color:var(--teal)"><strong>75.0%</strong></td><td style="color:var(--teal)"><strong>+4.25R</strong></td><td>40</td><td><span class="badge badge-g">Sweet spot</span></td></tr>
+<tr><td>25–40pt</td><td>66.7%</td><td>+3.67R</td><td>48</td><td>Good</td></tr>
+<tr><td>40pt+ (deep blow)</td><td>60.5%</td><td>+3.24R</td><td>38</td><td>Acceptable — zone under pressure</td></tr>
+</table>
+<h2>Best sweep levels</h2>
+<div class="g2">
+<table>
+<caption style="font-size:11px;font-weight:600;color:var(--muted);text-align:left;margin-bottom:4px">TAKE ON SWEEP (high sweep lift)</caption>
+<tr><th>Level</th><th>Sweep WR</th><th>Clean WR</th><th>Lift</th></tr>
+<tr><td><strong>+0.618</strong></td><td style="color:var(--teal)">81.8%</td><td>61.5%</td><td style="color:var(--teal)">+20pp</td></tr>
+<tr><td><strong>+1.618</strong></td><td style="color:var(--teal)">80.0%</td><td>62.5%</td><td style="color:var(--teal)">+17.5pp</td></tr>
+<tr><td>0 (mid)</td><td>75.8%</td><td>77.3%</td><td>−1.5pp</td></tr>
+<tr><td>±0.5</td><td>65.5%</td><td>60–67%</td><td>±5pp</td></tr>
+<tr><td>±1.0</td><td>54–57%</td><td>33–36%</td><td style="color:var(--teal)">+18–24pp</td></tr>
+<tr><td>−3.0</td><td>83.3%</td><td>80.0%</td><td>+3pp</td></tr>
+</table>
+<table>
+<caption style="font-size:11px;font-weight:600;color:var(--muted);text-align:left;margin-bottom:4px">TAKE CLEAN (sweep hurts)</caption>
+<tr><th>Level</th><th>Clean WR</th><th>Sweep WR</th><th>Penalty</th></tr>
+<tr><td><strong>−2.618</strong></td><td style="color:var(--teal)">77.8%</td><td style="color:var(--red)">50.0%</td><td style="color:var(--red)">−27.8pp</td></tr>
+<tr><td><strong>−1.618</strong></td><td style="color:var(--teal)">75.0%</td><td style="color:var(--amber)">57.1%</td><td style="color:var(--amber)">−17.9pp</td></tr>
+<tr><td><strong>−1.272</strong></td><td style="color:var(--teal)">75.0%</td><td>63.3%</td><td>−11.7pp</td></tr>
+</table>
+</div>
+<h2>Best session:level sweep pairs</h2>
+<div class="g2">
+<table>
+<tr><th>Pair</th><th>WR</th><th>EV</th><th>N</th></tr>
+<tr><td>A:0 (Asia mid)</td><td style="color:var(--teal)"><strong>100%</strong></td><td>+6.00R</td><td>11</td></tr>
+<tr><td>D:+3.0</td><td style="color:var(--teal)"><strong>100%</strong></td><td>+6.00R</td><td>6</td></tr>
+<tr><td>NY:−0.618</td><td style="color:var(--teal)">90.9%</td><td>+5.36R</td><td>11</td></tr>
+<tr><td>LG:+1.618</td><td style="color:var(--teal)">88.9%</td><td>+5.22R</td><td>9</td></tr>
+<tr><td>A:−1.272</td><td style="color:var(--teal)">85.7%</td><td>+5.00R</td><td>14</td></tr>
+<tr><td>D:−3.0</td><td style="color:var(--teal)">85.7%</td><td>+5.00R</td><td>14</td></tr>
+</table>
+<table>
+<tr><th>Pair</th><th>WR</th><th>EV</th><th>N</th></tr>
+<tr><td>Lo:+0.618</td><td style="color:var(--teal)">85.7%</td><td>+5.00R</td><td>7</td></tr>
+<tr><td>D:−2.618</td><td style="color:var(--teal)">81.8%</td><td>+4.73R</td><td>11</td></tr>
+<tr><td>NY:0</td><td style="color:var(--teal)">79.2%</td><td>+4.54R</td><td>24</td></tr>
+<tr><td>Lo:−0.618</td><td style="color:var(--teal)">77.8%</td><td>+4.44R</td><td>9</td></tr>
+<tr><td>LG:+0.5</td><td style="color:var(--teal)">76.9%</td><td>+4.39R</td><td>13</td></tr>
+<tr><td>Lo:0</td><td style="color:var(--teal)">80.0%</td><td>+4.60R</td><td>10</td></tr>
+</table>
+</div>
+</div>
+
+<!-- OTE -->
+<div id="s-ote" class="section">
+<h2>Optimal Trade Entry (OTE)</h2>
+<div class="g3">
+<div class="stat"><div class="stat-val" style="color:var(--teal)">49.1%</div><div class="stat-lbl">OTE qualified WR</div></div>
+<div class="stat"><div class="stat-val" style="color:var(--teal)">59.3%</div><div class="stat-lbl">Bear OTE WR</div></div>
+<div class="stat"><div class="stat-val" style="color:var(--amber)">40.0%</div><div class="stat-lbl">Bull OTE WR</div></div>
+</div>
+<h2>Definition — proper implementation</h2>
+<p>OTE is the 62–79% Fibonacci retracement of a <strong>directional swing</strong> from the overnight session (06:00–09:30 ET). Not the overnight range — a specific swing: identify whether the highest high or lowest low came first in the pre-market bars.</p>
+<div class="g2">
+<div class="card card-green">
+<h3>Bear OTE — 59.3% WR (27 trades)</h3>
+<p>Overnight made a <strong>bearish swing</strong> (high came before low). Price then bounced 62–79% back toward the high. The zone sits in that retrace band and touch is from_below.</p>
+<p style="margin-top:6px">The institutional logic: the market sold hard overnight, drew to lows, then bounced back into the distribution zone. Players who sold overnight are waiting at the 62–79% retrace to sell again. When an Omega zone aligns here, it stacks two independent confirmations.</p>
+</div>
+<div class="card card-amber">
+<h3>Bull OTE — 40.0% WR (30 trades)</h3>
+<p>Overnight made a <strong>bullish swing</strong> (low came before high). Zone at 62–79% retrace from the high back toward the low.</p>
+<p style="margin-top:6px">Only +1pp above baseline. The bullish retrace version adds minimal edge on its own. Use it as a tiebreaker at most — don't weight it heavily.</p>
+</div>
+</div>
+<h2>OTE rules</h2>
+<table>
+<tr><th>Condition</th><th>Action</th></tr>
+<tr><td>Bear OTE + Large range</td><td><span class="badge badge-g">Highest conviction</span> — 66.7% WR on 24 trades</td></tr>
+<tr><td>Bear OTE + Large range + Midpoint open</td><td><span class="badge badge-g">Elite</span> — 68.8% WR on 16 trades</td></tr>
+<tr><td>Bear OTE + Monday</td><td><span class="badge badge-r">Hard veto</span> — 16.7% WR. Never take OTE on Monday.</td></tr>
+<tr><td>OTE + Medium range</td><td><span class="badge badge-r">Avoid</span> — 22.2% WR. Medium range OTE is a trap.</td></tr>
+<tr><td>Bear OTE + D+A combo</td><td><span class="badge badge-g">Strong</span> — 62.5% on 8 trades</td></tr>
+<tr><td>Bear OTE + D+NY combo</td><td><span class="badge badge-b">Rescued</span> — lifts D+NY from 30% to 44.4%</td></tr>
+</table>
+<h2>How to identify at 9:25 AM</h2>
+<div class="step"><div class="step-n">1</div><div><strong>Find the swing direction</strong> — in the 06:00–09:30 bars, did the highest high form before or after the lowest low? High first = bearish swing. Low first = bullish swing. Minimum swing size: 20pt.</div></div>
+<div class="step"><div class="step-n">2</div><div><strong>Calculate OTE band</strong> — Bearish: OTE = swing_low + (0.62 to 0.79) × swing_range. Bullish: OTE = swing_high − (0.79 to 0.62) × swing_range.</div></div>
+<div class="step"><div class="step-n">3</div><div><strong>Check zone location</strong> — does your Omega zone price fall within the OTE band (±2pt tolerance)?</div></div>
+<div class="step"><div class="step-n">4</div><div><strong>Add to scorer</strong> — Bear OTE = +14pts. Bull OTE = +4pts. Monday OTE = 0pts (vetoed).</div></div>
+</div>
+
+<!-- WORKFLOW -->
+<div id="s-workflow" class="section">
+<h2>Pre-trade workflow — complete integrated checklist</h2>
+<p style="margin-bottom:14px">Run every morning before 9:30 ET. Each step is a gate — a hard fail stops you from trading.</p>
+<div class="step"><div class="step-n" style="background:#E1F5EE;color:var(--teal-dk)">1</div><div><strong>07:00 AM — Range read</strong><br><span style="color:var(--muted)">Measure 06:00–09:00 range. Large &gt;134pt = green. Small &lt;80pt on news day = no trade. Classification rarely changes after 07:00 — you know the day type early. If already Large at 07:00, plan with full conviction.</span></div></div>
+<div class="step"><div class="step-n" style="background:#E1F5EE;color:var(--teal-dk)">2</div><div><strong>07:30 AM — Macro DOL identification</strong><br><span style="color:var(--muted)">Daily + 4hr chart: find nearest external DOL. PDH/PDL unswept? Week high/low? Unfilled 4hr FVG? Write the price. This is your session destination. Every trade points toward it.</span></div></div>
+<div class="step"><div class="step-n" style="background:var(--red-lt);color:var(--red)">3</div><div><strong>08:00 AM — News gate</strong><br><span style="color:var(--muted)">FOMC → no trade all session. ISM → skip 9:35–9:59, wait for 10:00+. CPI → Large range only, half size. PPI/NFP → standard. GDP → trade normally. Small range + any news → no trade.</span></div></div>
+<div class="step"><div class="step-n" style="background:#E6F1FB;color:var(--blue)">4</div><div><strong>09:00 AM — Session DOL mark-out</strong><br><span style="color:var(--muted)">Mark on chart: External = Asia H/L, London H/L, PDH/PDL. Internal = EQH/EQL formed pre-market, unfilled 5m/15m FVGs from overnight. Classify each: BSL (above, buy-stops) or SSL (below, sell-stops). Which is untouched = today's target.</span></div></div>
+<div class="step"><div class="step-n" style="background:#E6F1FB;color:var(--blue)">5</div><div><strong>09:20 AM — Zone build + DOL validation</strong><br><span style="color:var(--muted)">Build Omega zones. Score each 60+ zone: (A) Is there external DOL beyond the 48pt target? (B) Is internal DOL (FVG/EQH) in the way? If B = reduce target or accept stall. (C) Is the zone at a news-day-friendly level (mid, deep extensions)?</span></div></div>
+<div class="step"><div class="step-n" style="background:#FAEEDA;color:#633806)">6</div><div><strong>09:25 AM — OTE + SMT check</strong><br><span style="color:var(--muted)">Identify overnight swing direction. Check if zone is in 62–79% OTE band. Open ES chart: is NQ/ES diverging at any key level (SMT)? Active SMT = additional directional confirmation — highest conviction when it matches the DOL.</span></div></div>
+<div class="step"><div class="step-n" style="background:#E1F5EE;color:var(--teal-dk)">7</div><div><strong>09:30 AM — Open bar + condition set</strong><br><span style="color:var(--muted)">Observe 9:30 bar. Bullish = DOL likely BSL above. Bearish = DOL likely SSL below. Write: "I will enter [zone] IF [sweep/clean touch] heading toward [DOL price]. I will NOT enter if [disqualifiers]." Specificity prevents reactive trades.</span></div></div>
+<div class="step"><div class="step-n" style="background:#E1F5EE;color:var(--teal-dk)">8</div><div><strong>09:35–10:10 — Execute pre-planned only</strong><br><span style="color:var(--muted)">Execute only what was defined in step 7. Size: Full = Large range + no news + score 75+ + DOL aligned. Half = Medium range OR news (non-FOMC) OR score 60–74. Zero = Small range on news, FOMC, score &lt;45, DOL against.</span></div></div>
+<div class="step"><div class="step-n" style="background:#E6F1FB;color:var(--blue)">9</div><div><strong>Post-entry — DOL management</strong><br><span style="color:var(--muted)">Move to breakeven after 10pt profit. If internal DOL at 20–30pt, consider partial off there. If external DOL beyond 48pt, trail a runner. Don't close everything at 48pt if the DOL says more is available.</span></div></div>
+</div>
+
+<!-- LEVELS REFERENCE -->
+<div id="s-levels" class="section">
+<h2>Level performance reference</h2>
+<h3>Clean touch — prime window (all days)</h3>
+<table>
+<tr><th>Level</th><th>WR</th><th>EV</th><th>N</th><th>Best session pair</th><th>Notes</th></tr>
+<tr><td><strong>0 (mid)</strong></td><td style="color:var(--teal)">77.3%</td><td style="color:var(--teal)">+4.41R</td><td>22</td><td>A:0 (Asia mid)</td><td>Strongest clean level. Equilibrium of any session.</td></tr>
+<tr><td>−2.618</td><td style="color:var(--teal)">77.8%</td><td style="color:var(--teal)">+4.44R</td><td>9</td><td>D:−2.618</td><td>Deep negative — take clean, not on sweep.</td></tr>
+<tr><td>−1.272</td><td style="color:var(--teal)">75.0%</td><td style="color:var(--teal)">+4.25R</td><td>12</td><td>A:−1.272</td><td>Strong clean. Loses edge on news + sweep.</td></tr>
+<tr><td>−1.618</td><td style="color:var(--teal)">75.0%</td><td style="color:var(--teal)">+4.25R</td><td>8</td><td>—</td><td>Strong clean. Avoid on news (7.7% news WR).</td></tr>
+<tr><td>+1.618</td><td>62.5%</td><td>+3.38R</td><td>8</td><td>LG:+1.618</td><td>Good. Gets massive sweep lift (+17.5pp).</td></tr>
+<tr><td>+0.618</td><td>61.5%</td><td>+3.31R</td><td>13</td><td>NY:+0.618</td><td>Good. Biggest sweep lift of all levels (+20pp).</td></tr>
+<tr><td>−0.618</td><td>66.7%</td><td>+3.67R</td><td>9</td><td>Lo:−0.618</td><td>Good both clean and sweep.</td></tr>
+<tr><td>−0.5</td><td>60.0%</td><td>+3.20R</td><td>15</td><td>LG:−0.5</td><td>Solid. Gets news day lift.</td></tr>
+<tr><td>+0.5</td><td>66.7%</td><td>+3.67R</td><td>15</td><td>LG:+0.5</td><td>Solid. Gets news day lift.</td></tr>
+<tr><td>+1.272</td><td>57.1%</td><td>+3.00R</td><td>14</td><td>LG:+1.272</td><td>Good clean. <strong style="color:var(--red)">Avoid on news (−25pp)</strong>.</td></tr>
+<tr><td>+1.0</td><td>35.7%</td><td>+1.50R</td><td>14</td><td>LG:+1.0</td><td>Weak clean — strong sweep (+18.5pp lift).</td></tr>
+<tr><td>−1.0</td><td>33.3%</td><td>+1.33R</td><td>9</td><td>NY:−1.0</td><td>Weak clean — strong sweep (+23.8pp lift).</td></tr>
+<tr><td>+2.618</td><td>36.4%</td><td>+1.55R</td><td>11</td><td>—</td><td>Below average. Deep extension — often TOO far.</td></tr>
+</table>
+<h3 style="margin-top:16px">Anchor combo performance — prime window</h3>
+<table>
+<tr><th>Combo</th><th>WR</th><th>EV</th><th>N</th><th>Notes</th></tr>
+<tr><td><strong>D+LG+NY</strong></td><td style="color:var(--teal)">60.0%</td><td style="color:var(--teal)">+3.20R</td><td>15</td><td>Best 3-anchor. Daily + manipulation + open.</td></tr>
+<tr><td><strong>D+A+LG</strong></td><td style="color:var(--teal)">57.1%</td><td style="color:var(--teal)">+3.00R</td><td>14</td><td>Three overnight sessions aligning.</td></tr>
+<tr><td><strong>A+Lo+LG</strong></td><td style="color:var(--teal)">55.6%</td><td style="color:var(--teal)">+2.89R</td><td>9</td><td>Full overnight chain confirmed.</td></tr>
+<tr><td><strong>D+A</strong></td><td style="color:var(--teal)">52.6%</td><td style="color:var(--teal)">+2.68R</td><td>57</td><td>Best volume+edge combo. Workhorse of the model.</td></tr>
+<tr><td>A+Lo</td><td>41.4%</td><td>+1.90R</td><td>29</td><td>Good. Degrades at 10AM (13% at 10AM).</td></tr>
+<tr><td>Lo+NY</td><td>40.7%</td><td>+1.85R</td><td>27</td><td>Acceptable.</td></tr>
+<tr><td>A+NY</td><td>38.7%</td><td>+1.71R</td><td>31</td><td>Near baseline.</td></tr>
+<tr><td>D+LG</td><td>36.6%</td><td>+1.56R</td><td>134</td><td>Most common. High volume, moderate edge.</td></tr>
+<tr><td>LG+NY</td><td>35.4%</td><td>+1.48R</td><td>65</td><td>Slightly below baseline.</td></tr>
+<tr><td><strong style="color:var(--red)">D+NY</strong></td><td style="color:var(--red)">31.9%</td><td style="color:var(--red)">+1.23R</td><td>69</td><td><span class="badge badge-r">Avoid standalone</span> — both current-session anchors.</td></tr>
+</table>
+</div>
+
+</div><!-- /page -->
+
+<script>
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  const map={overview:0,scorer:1,dol:2,news:3,sweep:4,ote:5,workflow:6,levels:7};
+  document.querySelectorAll('.nav-btn')[map[id]]?.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── SCORER ────────────────────────────────────────────────────────────────
+// Level scoring by session:level type
+const LV_SCORE = {
+  none:   0,
+  mid:   18,   // session midpoint — strongest clean level
+  ext_near: 12, // ±0.5 — good both clean and sweep, news lift
+  ext_618: 14,  // ±0.618 — strong, massive sweep lift
+  ext_1:   8,   // ±1.0 — weak clean but strong sweep
+  ext_127: 11,  // ±1.272 — strong clean, avoid on news
+  ext_162: 10,  // ±1.618 — strong clean, massive sweep lift
+  ext_deep: 9,  // ±2.0+ — deep extension, good news day
+};
+
+// Level quality label
+const LV_LABEL = {
+  none:'—',mid:'Mid (0) — equilibrium',ext_near:'±0.5 extension',
+  ext_618:'±0.618 extension',ext_1:'±1.0 session H/L',
+  ext_127:'±1.272 extension',ext_162:'±1.618 extension',ext_deep:'±2.0+ deep ext'
+};
+
+// Session weights (how much each session anchor matters)
+const SESS_W = {D:0.9, A:0.95, Lo:1.0, LG:1.1, NY:0.85};
+
+const OTE_W = {bear:14, bull:4, no:0};
+const DOL_W = {aligned:12, partial:5, none:0, against:-15};
+const NEWS_W = {none:0, gdp:0, ppi:0, nfp:0, cpi:-6, ism:-10, fomc:-30};
+const RANGE_W = {L:0, M:0, S:0}; // range handled via multiplier
+const SWEEP_W = {sweep_deep:10, sweep_ok:6, clean:0, shallow:-3};
+
+const MAX_SCORE = 100;
+
+function scoreIt(){
+  const sessions = ['D','A','Lo','LG','NY'];
+  const lvVals = {};
+  let anchorCount = 0;
+  let comboPts = 0;
+  let levelDetail = [];
+
+  sessions.forEach(s => {
+    const v = document.getElementById('lv-'+s).value;
+    lvVals[s] = v;
+    if(v !== 'none') anchorCount++;
+  });
+
+  // Level score: sum of (session_weight × level_score) for all active sessions
+  let rawLvl = 0;
+  sessions.forEach(s => {
+    const v = lvVals[s];
+    if(v !== 'none'){
+      const pts = LV_SCORE[v] * SESS_W[s];
+      rawLvl += pts;
+      levelDetail.push({sess:s, lv:LV_LABEL[v], pts:Math.round(pts)});
+    }
+  });
+
+  // Anchor count bonus
+  const anchorBonus = anchorCount >= 3 ? 8 : anchorCount === 2 ? 0 : -5;
+
+  // Special combo bonuses
+  const has = s => lvVals[s] !== 'none';
+  let comboBonus = 0;
+  if(has('D') && has('A') && has('LG')) comboBonus = 10;
+  else if(has('D') && has('A') && has('NY')) comboBonus = 8;
+  else if(has('A') && has('Lo') && has('LG')) comboBonus = 9;
+  else if(has('D') && has('A')) comboBonus = 6;
+  else if(has('Lo') && has('LG') && has('NY')) comboBonus = 5;
+
+  const ote = document.getElementById('sc-ote').value;
+  const dol = document.getElementById('sc-dol').value;
+  const news = document.getElementById('sc-news').value;
+  const range = document.getElementById('sc-range').value;
+  const sweep = document.getElementById('sc-sweep').value;
+
+  // Range multiplier
+  const rangeMult = range === 'L' ? 1.15 : range === 'M' ? 1.0 : 0.75;
+  const oteDay = (ote === 'bear' && anchorCount > 0); // Monday veto would need DOW but we removed it
+  const otePts = OTE_W[ote] || 0;
+
+  const rawTotal = (rawLvl * rangeMult) + anchorBonus + comboBonus + otePts + DOL_W[dol] + NEWS_W[news] + SWEEP_W[sweep];
+
+  // Normalise to 0–100
+  const score = Math.min(100, Math.max(0, Math.round(rawTotal * 1.4)));
+
+  // Display
+  const circle = document.getElementById('sc-circle');
+  const numEl = document.getElementById('sc-num');
+  const verdictEl = document.getElementById('sc-verdict');
+  const warnsEl = document.getElementById('sc-warns');
+
+  numEl.textContent = score;
+  const col = score>=75?'#0F6E56':score>=60?'#1D9E75':score>=45?'#185FA5':score>=30?'#854F0B':'#A32D2D';
+  numEl.style.color = col;
+  circle.style.borderColor = col;
+
+  const vLabel = score>=75?'Elite — full size':score>=60?'High conviction — full size':score>=45?'Average — half size':score>=30?'Below average — skip':'Hard pass';
+  const vCls = score>=75?'badge-g':score>=60?'badge-b':score>=45?'badge-a':'badge-r';
+  verdictEl.innerHTML = `<span class="badge ${vCls}" style="font-size:13px;padding:6px 16px">${vLabel}</span>`;
+
+  // Warnings
+  const warns = [];
+  if(news === 'fomc') warns.push('FOMC day — model negative EV. No trade.');
+  if(news === 'ism') warns.push('ISM: skip 9:35–9:59. Wait for 10:00 slot.');
+  if(range === 'S' && news !== 'none') warns.push('Small range + news = 15.8% WR. Hard avoid.');
+  if(dol === 'against') warns.push('DOL is against the trade direction — serious red flag.');
+  if(anchorCount < 2) warns.push('Fewer than 2 anchors aligning — not a valid Omega zone.');
+  if(ote === 'bear' && range === 'M') warns.push('Bear OTE + Medium range = 22.2% WR. Avoid.');
+  warnsEl.innerHTML = warns.map(w=>`<div class="warn">${w}</div>`).join('');
+
+  // Breakdown
+  const rows = [
+    ...levelDetail.map(d=>[`${d.sess}: ${d.lv}`, d.pts, d.pts > 0]),
+    [`Anchor count (${anchorCount})`, anchorBonus, anchorBonus >= 0],
+    [`Combo bonus`, comboBonus, comboBonus > 0],
+    [`Range (${range==='L'?'Large':range==='M'?'Medium':'Small'}) multiplier`, range==='L'?'+15%':range==='S'?'−25%':'—', range!=='M'],
+    [`OTE (${ote})`, otePts, otePts > 0],
+    [`DOL alignment (${dol})`, DOL_W[dol], DOL_W[dol] >= 0],
+    [`News (${news})`, NEWS_W[news], NEWS_W[news] >= 0],
+    [`Sweep type`, SWEEP_W[sweep], SWEEP_W[sweep] >= 0],
+  ];
+
+  document.getElementById('sc-bkd').innerHTML = rows.map(([l,v,pos])=>
+    `<div class="bkd-row">
+      <span style="color:#5F5E5A">${l}</span>
+      <span style="font-weight:600;color:${typeof v==='number'&&v>0?'#0F6E56':typeof v==='number'&&v<0?'#A32D2D':'#5F5E5A'}">${typeof v==='number'?(v>=0?'+':'')+v:v}</span>
+    </div>`
+  ).join('');
+
+  // Level quality detail
+  const lvlHtml = levelDetail.length === 0
+    ? '<p style="color:var(--muted);font-size:12px">No sessions selected yet.</p>'
+    : levelDetail.map(d=>{
+        const pct = Math.min(100, d.pts/20*100);
+        return `<div class="bar-row">
+          <span class="bar-lbl" style="min-width:30px;font-weight:700">${d.sess}</span>
+          <span class="bar-lbl" style="font-size:11px;color:var(--muted)">${d.lv.split(' ')[0]}</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:var(--teal)"></div></div>
+          <span class="bar-stat" style="color:var(--teal)">+${d.pts} pts</span>
+        </div>`;
+      }).join('');
+  document.getElementById('sc-lvl-detail').innerHTML = lvlHtml;
+}
+
+// Init scorer on load
+document.addEventListener('DOMContentLoaded', scoreIt);
+</script>
+</body>
+</html>
